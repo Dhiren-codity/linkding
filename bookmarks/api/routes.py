@@ -26,7 +26,14 @@ from bookmarks.models import (
     User,
     BookmarkBundle,
 )
-from bookmarks.services import assets, bookmarks, bundles, auto_tagging, website_loader
+from bookmarks.services import (
+    assets,
+    bookmarks,
+    bundles,
+    auto_tagging,
+    website_loader,
+    analytics,
+)
 from bookmarks.type_defs import HttpRequest
 from bookmarks.views import access
 
@@ -166,6 +173,31 @@ class BookmarkViewSet(
             {"message": "Snapshot uploaded successfully."},
             status=status.HTTP_201_CREATED,
         )
+
+    @action(methods=["get"], detail=False)
+    def analytics(self, request: HttpRequest):
+        """Get analytics data for the user's bookmarks."""
+        days = int(request.GET.get("days", 30))
+
+        # Validate days parameter
+        if days < 1 or days > 365:
+            return Response(
+                {"error": "Days parameter must be between 1 and 365."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            analytics_data = analytics.get_bookmark_analytics(request.user, days)
+            return Response(analytics_data, status=status.HTTP_200_OK)
+        except Exception as e:
+            logger.error(
+                f"Failed to generate analytics for user {request.user.username}",
+                exc_info=e,
+            )
+            return Response(
+                {"error": "Failed to generate analytics data."},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
 
 
 class BookmarkAssetViewSet(
