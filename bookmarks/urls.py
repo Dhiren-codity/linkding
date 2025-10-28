@@ -54,6 +54,9 @@ urlpatterns = [
     path("tags/new", views.tags.tag_new, name="tags.new"),
     path("tags/<int:tag_id>/edit", views.tags.tag_edit, name="tags.edit"),
     path("tags/merge", views.tags.tag_merge, name="tags.merge"),
+    # Analytics
+    path("analytics", views.analytics.analytics_view, name="analytics.index"),
+    path("analytics/api", views.analytics.analytics_api, name="analytics.api"),
     # Settings
     path("settings", views.settings.general, name="settings.index"),
     path("settings/general", views.settings.general, name="settings.general"),

@@ -1,0 +1,276 @@
+{% extends "bookmarks/layout.html" %}
+{% load static %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+  <div class="analytics-page">
+    <div class="section-header mb-4">
+      <h1>Bookmark Analytics</h1>
+      <div class="header-controls">
+        <select id="days-selector" class="form-select">
+          <option value="7" {% if selected_days == 7 %}selected{% endif %}>Last 7 days</option>
+          <option value="30" {% if selected_days == 30 %}selected{% endif %}>Last 30 days</option>
+          <option value="90" {% if selected_days == 90 %}selected{% endif %}>Last 90 days</option>
+          <option value="365" {% if selected_days == 365 %}selected{% endif %}>Last year</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="analytics-content">
+      {% if analytics_data %}
+        <!-- Overview Stats -->
+        <div class="stats-grid mb-4">
+          <div class="stat-card">
+            <h3>{{ analytics_data.overview.total_bookmarks }}</h3>
+            <p>Total Bookmarks</p>
+          </div>
+          <div class="stat-card">
+            <h3>{{ analytics_data.overview.recent_bookmarks }}</h3>
+            <p>Recent Bookmarks</p>
+          </div>
+          <div class="stat-card">
+            <h3>{{ analytics_data.overview.unread_bookmarks }}</h3>
+            <p>Unread Bookmarks</p>
+          </div>
+          <div class="stat-card">
+            <h3>{{ analytics_data.overview.shared_bookmarks }}</h3>
+            <p>Shared Bookmarks</p>
+          </div>
+        </div>
+
+        <!-- Time Analytics -->
+        <div class="analytics-section mb-4">
+          <h2>Activity Over Time</h2>
+          <div class="chart-container">
+            <canvas id="daily-chart"></canvas>
+          </div>
+          <p class="text-muted">
+            Average: {{ analytics_data.time_analytics.average_per_day }} bookmarks per day
+          </p>
+        </div>
+
+        <!-- Tag Analytics -->
+        <div class="analytics-section mb-4">
+          <h2>Most Used Tags</h2>
+          <div class="tag-list">
+            {% for tag in analytics_data.tag_analytics.most_used_tags %}
+              <div class="tag-item">
+                <span class="tag-name">{{ tag.name }}</span>
+                <span class="tag-count">{{ tag.count }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Domain Analytics -->
+        <div class="analytics-section mb-4">
+          <h2>Most Bookmarked Domains</h2>
+          <div class="domain-list">
+            {% for domain in analytics_data.domain_analytics.most_bookmarked_domains %}
+              <div class="domain-item">
+                <span class="domain-name">{{ domain.domain }}</span>
+                <span class="domain-count">{{ domain.count }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Productivity Metrics -->
+        <div class="analytics-section mb-4">
+          <h2>Productivity Metrics</h2>
+          <div class="metrics-grid">
+            <div class="metric-item">
+              <h4>{{ analytics_data.productivity_metrics.read_rate }}%</h4>
+              <p>Read Rate</p>
+            </div>
+            <div class="metric-item">
+              <h4>{{ analytics_data.productivity_metrics.archive_rate }}%</h4>
+              <p>Archive Rate</p>
+            </div>
+            <div class="metric-item">
+              <h4>{{ analytics_data.productivity_metrics.share_rate }}%</h4>
+              <p>Share Rate</p>
+            </div>
+            <div class="metric-item">
+              <h4>{{ analytics_data.productivity_metrics.productivity_score }}</h4>
+              <p>Productivity Score</p>
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <h2>No Analytics Data Available</h2>
+          <p>Start bookmarking to see your analytics!</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <style>
+    .analytics-page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    .stat-card {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 8px;
+      text-align: center;
+      border: 1px solid #e9ecef;
+    }
+
+    .stat-card h3 {
+      font-size: 2rem;
+      margin: 0 0 10px 0;
+      color: #007bff;
+    }
+
+    .stat-card p {
+      margin: 0;
+      color: #6c757d;
+      font-weight: 500;
+    }
+
+    .analytics-section {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      border: 1px solid #e9ecef;
+    }
+
+    .analytics-section h2 {
+      margin-top: 0;
+      margin-bottom: 20px;
+      color: #343a40;
+    }
+
+    .chart-container {
+      height: 300px;
+      margin-bottom: 10px;
+    }
+
+    .tag-list, .domain-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .tag-item, .domain-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8f9fa;
+      padding: 8px 12px;
+      border-radius: 20px;
+      border: 1px solid #e9ecef;
+      min-width: 150px;
+    }
+
+    .tag-name, .domain-name {
+      font-weight: 500;
+    }
+
+    .tag-count, .domain-count {
+      background: #007bff;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 20px;
+    }
+
+    .metric-item {
+      text-align: center;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      border: 1px solid #e9ecef;
+    }
+
+    .metric-item h4 {
+      font-size: 1.5rem;
+      margin: 0 0 5px 0;
+      color: #28a745;
+    }
+
+    .metric-item p {
+      margin: 0;
+      color: #6c757d;
+      font-weight: 500;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #6c757d;
+    }
+
+    .empty-state h2 {
+      margin-bottom: 10px;
+    }
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const daysSelector = document.getElementById('days-selector');
+      
+      daysSelector.addEventListener('change', function() {
+        const days = this.value;
+        window.location.href = `{% url 'linkding:analytics.index' %}?days=${days}`;
+      });
+
+      // Initialize chart if data is available
+      {% if analytics_data.time_analytics.daily_bookmarks %}
+        const ctx = document.getElementById('daily-chart').getContext('2d');
+        const chartData = {{ analytics_data.time_analytics.daily_bookmarks|safe }};
+        
+        new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: chartData.map(item => item.date),
+            datasets: [{
+              label: 'Bookmarks Added',
+              data: chartData.map(item => item.count),
+              borderColor: '#007bff',
+              backgroundColor: 'rgba(0, 123, 255, 0.1)',
+              tension: 0.4,
+              fill: true
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  stepSize: 1
+                }
+              }
+            },
+            plugins: {
+              legend: {
+                display: false
+              }
+            }
+          }
+        });
+      {% endif %}
+    });
+  </script>
+{% endblock %}
